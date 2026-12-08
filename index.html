@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notas de Jogos</title>
+<meta name="description" content="Lista única de jogos antigos e novos com nota na escala 0-100: Metacritic, GameRankings, MobyGames, OpenCritic e revistas da época convertidas e unidas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#111;--mut:#666;--line:#e4e4e4;--card:#fff;--g:#00ce7a;--y:#ffbd3f;--r:#ff6874;--top:#111}
+@media(prefers-color-scheme:dark){:root{--bg:#141414;--ink:#f2f2f2;--mut:#a3a3a3;--line:#2c2c2c;--card:#1c1c1c;--top:#000}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif}
+header{background:var(--top);color:#fff;padding:18px max(4vw,16px) 22px}
+header h1{margin:0;font-size:clamp(28px,4vw,44px);line-height:1.05;font-weight:800;letter-spacing:-.02em}
+header p{margin:6px 0 0;color:#bdbdbd;max-width:70ch;font-size:15px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar input,.bar select{font:inherit;font-size:16px;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.bar input{flex:1 1 220px}
+.bar select{flex:0 1 auto}
+#count{color:var(--mut);font-size:14px;margin-left:auto}
+main{padding:20px max(4vw,16px) 60px;max-width:1400px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:22px 18px}
+.c{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:8px;border-radius:10px}
+.c:focus-visible{outline:3px solid var(--g);outline-offset:4px}
+.cov{aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:#2b2b2b;position:relative;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.cov img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
+.c:hover .cov img{transform:scale(1.04)}
+.ph{position:absolute;inset:0;display:grid;place-items:center;padding:14px;text-align:center;color:#eee;font-weight:800;font-size:18px;line-height:1.15;background:linear-gradient(160deg,#3a3a3a,#1a1a1a)}
+.row{display:flex;gap:10px;align-items:flex-start}
+.s{flex:none;width:44px;height:44px;border-radius:7px;display:grid;place-items:center;font-weight:800;font-size:20px;color:#111}
+.s.g{background:var(--g)}.s.y{background:var(--y)}.s.r{background:var(--r)}
+.s.est{box-shadow:inset 0 0 0 3px rgba(0,0,0,.35)}
+.t{font-weight:600;line-height:1.2;font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.m{color:var(--mut);font-size:13px;line-height:1.3;margin-top:2px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.more{display:block;margin:34px auto 0;font:inherit;font-weight:600;height:48px;padding:0 28px;border-radius:24px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+.leg{display:flex;flex-wrap:wrap;gap:14px;color:var(--mut);font-size:13px;margin:0 0 18px}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg i{width:14px;height:14px;border-radius:3px;display:inline-block}
+dialog{border:0;padding:0;border-radius:14px;max-width:760px;width:calc(100% - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.dg{display:grid;grid-template-columns:220px 1fr;gap:22px;padding:22px}
+.dg .cov{aspect-ratio:3/4}
+.dg h2{margin:0 0 4px;font-size:28px;line-height:1.1}
+.big{display:flex;gap:14px;align-items:center;margin:14px 0}
+.big .s{width:72px;height:72px;font-size:34px;border-radius:10px}
+.src{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.src td{padding:6px 4px;border-bottom:1px solid var(--line)}
+.src td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.src .orig{color:var(--mut);font-weight:400}
+h3{font-size:13px;text-transform:none;color:var(--mut);margin:18px 0 0;font-weight:600}
+.x{position:absolute;top:10px;right:12px;width:44px;height:44px;border:0;border-radius:22px;background:rgba(0,0,0,.08);color:var(--ink);font-size:22px;cursor:pointer}
+.lk a{color:inherit;margin-right:14px;font-size:14px}
+footer{color:var(--mut);font-size:13px;padding:0 max(4vw,16px) 40px;max-width:1400px;margin:0 auto}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.dg{grid-template-columns:1fr}.dg .cov{max-width:200px}#count{width:100%;margin:0}}
+@media(prefers-reduced-motion:reduce){.cov img{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Notas de Jogos</h1>
+  <p>Uma lista só, de 1970 até hoje. A nota é a do Metacritic quando existe; nos jogos mais velhos, as notas do GameRankings, do MobyGames e das revistas da época foram convertidas para a mesma escala de 0 a 100.</p>
+</header>
+<div class="bar">
+  <input id="q" type="search" placeholder="Buscar jogo…" aria-label="Buscar jogo">
+  <select id="dec" aria-label="Década"><option value="">Todas as décadas</option></select>
+  <select id="plat" aria-label="Plataforma"><option value="">Todas as plataformas</option></select>
+  <select id="tipo" aria-label="Origem da nota">
+    <option value="">Toda origem</option>
+    <option value="mc">Nota do Metacritic</option>
+    <option value="agr">GameRankings / MobyGames / OpenCritic</option>
+    <option value="crit">Média das revistas</option>
+  </select>
+  <select id="ord" aria-label="Ordenar">
+    <option value="nota">Maior nota</option>
+    <option value="ano">Mais antigos</option>
+    <option value="anod">Mais novos</option>
+    <option value="nome">Nome (A–Z)</option>
+  </select>
+  <span id="count">Carregando…</span>
+</div>
+<main>
+  <div class="leg">
+    <span><i style="background:var(--g)"></i>75–100 favorável</span>
+    <span><i style="background:var(--y)"></i>50–74 misto</span>
+    <span><i style="background:var(--r)"></i>0–49 desfavorável</span>
+    <span><i style="background:#999;box-shadow:inset 0 0 0 3px rgba(0,0,0,.35)"></i>borda escura = nota convertida (sem Metacritic)</span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <button class="more" id="more" hidden>Mostrar mais</button>
+</main>
+<dialog id="dlg"><button class="x" id="x" aria-label="Fechar">×</button><div id="dbody"></div></dialog>
+<footer>Fontes: Metacritic (via RAWG e Wikipédia), GameRankings, OpenCritic e críticas de revistas (via Wikipédia, que também fornece as capas), MobyGames (Moby Score ×10). Conversão: 9/10 → 90, 36/40 → 90, 4,5/5 → 90, A- → 91.</footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cor=n=>n>=75?'g':n>=50?'y':'r';
+const TIPO={mc:'Nota do Metacritic',agr:'Média dos agregadores (convertida)',crit:'Média das revistas (convertida)'};
+let ALL=[],vis=[],shown=0;const STEP=60;
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function cover(g){
+  const ph=`<div class="ph">${esc(g.t)}</div>`;
+  return `<div class="cov">${ph}${g.img?`<img loading="lazy" referrerpolicy="no-referrer" src="${esc(g.img)}" alt="" onerror="this.remove()">`:''}</div>`;
+}
+function card(g,i){
+  return `<button class="c" data-i="${i}">${cover(g)}<div class="row"><div class="s ${cor(g.n)}${g.k!=='mc'?' est':''}" title="${esc(TIPO[g.k])}">${g.n}</div><div><div class="t">${esc(g.t)}</div><div class="m">${esc([g.y,g.p].filter(Boolean).join(' · '))}</div></div></div></button>`;
+}
+function apply(){
+  const q=norm($('q').value.trim()),d=$('dec').value,p=$('plat').value,k=$('tipo').value,o=$('ord').value;
+  vis=ALL.filter(g=>(!q||g.s.includes(q))&&(!d||(g.y&&String(Math.floor(g.y/10)*10)===d))&&(!p||g.pl.includes(p))&&(!k||g.k===k));
+  const by={nota:(a,b)=>b.n-a.n||a.t.localeCompare(b.t),ano:(a,b)=>(a.y||9999)-(b.y||9999)||b.n-a.n,anod:(a,b)=>(b.y||0)-(a.y||0)||b.n-a.n,nome:(a,b)=>a.t.localeCompare(b.t)}[o];
+  vis.sort(by);shown=0;$('grid').innerHTML='';more();
+  $('count').textContent=vis.length.toLocaleString('pt-BR')+' jogos';
+  try{localStorage.setItem('nj-f',JSON.stringify({d,p,k,o}))}catch(e){}
+}
+function more(){
+  const sl=vis.slice(shown,shown+STEP);
+  $('grid').insertAdjacentHTML('beforeend',sl.map((g,j)=>card(g,shown+j)).join(''));
+  shown+=sl.length;$('more').hidden=shown>=vis.length;
+}
+function open(g){
+  const rows=(a,cls)=>a.map(([n,v])=>n==='RAWG'?'':`<tr><td>${esc(n)}</td><td><span class="s ${cor(v)}" style="width:34px;height:30px;font-size:15px;display:inline-grid">${v}</span></td></tr>`).join('');
+  const links=[g.w&&`<a href="https://en.wikipedia.org/wiki/${encodeURIComponent(g.w.replace(/ /g,'_'))}" target="_blank" rel="noopener">Wikipédia</a>`,
+    g.mb&&`<a href="${esc(g.mb)}" target="_blank" rel="noopener">MobyGames</a>`,
+    g.f.some(f=>f[0]==='Metacritic')&&`<a href="https://www.metacritic.com/search/${encodeURIComponent(g.t)}/" target="_blank" rel="noopener">Metacritic</a>`,
+    g.f.find(f=>f[0]==='RAWG')&&`<a href="https://rawg.io/games/${esc(g.f.find(f=>f[0]==='RAWG')[1])}" target="_blank" rel="noopener">RAWG</a>`].filter(Boolean).join('');
+  $('dbody').innerHTML=`<div class="dg">${cover(g)}<div><h2>${esc(g.t)}</h2><div class="m" style="-webkit-line-clamp:3">${esc([g.y,g.p].filter(Boolean).join(' · '))}</div>
+  <div class="big"><div class="s ${cor(g.n)}${g.k!=='mc'?' est':''}">${g.n}</div><div><b>${esc(TIPO[g.k])}</b><div class="m">escala 0–100 do Metacritic</div></div></div>
+  ${g.f.filter(f=>f[0]!=='RAWG').length?`<h3>Agregadores</h3><table class="src">${rows(g.f)}</table>`:''}
+  ${g.c.length?`<h3>Revistas e sites (${g.c.length}), convertidos para 0–100</h3><table class="src">${rows(g.c)}</table>`:''}
+  <h3>Ver nas fontes</h3><div class="lk">${links}</div></div></div>`;
+  $('dlg').showModal();
+}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.c');if(b)open(vis[+b.dataset.i])});
+$('more').addEventListener('click',more);
+$('x').addEventListener('click',()=>$('dlg').close());
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+let tm;$('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(apply,180)});
+['dec','plat','tipo','ord'].forEach(id=>$(id).addEventListener('change',apply));
+new IntersectionObserver(es=>{if(es[0].isIntersecting&&!$('more').hidden)more()},{rootMargin:'600px'}).observe($('more'));
+fetch('jogos.json').then(r=>r.json()).then(rows=>{
+  ALL=rows.map(r=>({t:r[0],y:r[1],n:r[2],k:r[3],p:r[4],img:r[5],w:r[6],mb:r[7],f:r[8],c:r[9],s:norm(r[0]),pl:r[4]?r[4].split(', '):[]}));
+  const decs=[...new Set(ALL.map(g=>g.y&&Math.floor(g.y/10)*10).filter(Boolean))].sort();
+  $('dec').insertAdjacentHTML('beforeend',decs.map(d=>`<option value="${d}">Anos ${String(d).slice(2)} (${d})</option>`).join(''));
+  const pc={};ALL.forEach(g=>g.pl.forEach(p=>pc[p]=(pc[p]||0)+1));
+  $('plat').insertAdjacentHTML('beforeend',Object.entries(pc).filter(([,n])=>n>=15).sort((a,b)=>b[1]-a[1]).map(([p,n])=>`<option value="${esc(p)}">${esc(p)} (${n})</option>`).join(''));
+  try{const f=JSON.parse(localStorage.getItem('nj-f')||'{}');['dec','plat','tipo','ord'].forEach(id=>{const v=f[{dec:'d',plat:'p',tipo:'k',ord:'o'}[id]];if(v&&[...$(id).options].some(o=>o.value===v))$(id).value=v})}catch(e){}
+  apply();
+}).catch(()=>{$('count').textContent='Não consegui carregar jogos.json'});
+}
+</script>
+</body>
+</html>
