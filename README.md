@@ -4,6 +4,8 @@ Uma lista só de jogos antigos e novos, com nota na escala 0–100 do Metacritic
 
 **Página:** https://reset-hightide.github.io/notas-jogos/
 
+**Só jogos sem Metacritic:** https://reset-hightide.github.io/notas-jogos/#sem-metacritic
+
 O Metacritic só tem boa cobertura a partir de ~2001. Para os jogos mais velhos, a página junta outras fontes e converte tudo para a mesma escala:
 
 | Fonte | Escala original | Conversão |
