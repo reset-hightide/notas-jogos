@@ -68,6 +68,7 @@ footer{color:var(--mut);font-size:13px;padding:0 max(4vw,16px) 40px;max-width:14
   <select id="plat" aria-label="Plataforma"><option value="">Todas as plataformas</option></select>
   <select id="tipo" aria-label="Origem da nota">
     <option value="">Metacritic e agregadores</option>
+    <option value="semmc">Só jogos SEM Metacritic</option>
     <option value="Metacritic">Só Metacritic</option>
     <option value="GameRankings">Só GameRankings</option>
     <option value="MobyGames">Só MobyGames</option>
@@ -112,9 +113,9 @@ function card(g,i){
 }
 function apply(){
   const q=norm($('q').value.trim()),d=$('dec').value,p=$('plat').value,k=$('tipo').value,o=$('ord').value;
-  vis=ALL.filter(g=>(!q||g.s.includes(q))&&(!d||(g.y&&String(Math.floor(g.y/10)*10)===d))&&(!p||g.pl.includes(p))&&(k==='all'||(!k?AGR.includes(g.k):k==='rev'?!AGR.includes(g.k):g.k===k)));
-  const by={nota:(a,b)=>b.n-a.n||a.t.localeCompare(b.t),ano:(a,b)=>(a.y||9999)-(b.y||9999)||b.n-a.n,anod:(a,b)=>(b.y||0)-(a.y||0)||b.n-a.n,nome:(a,b)=>a.t.localeCompare(b.t)}[o];
-  vis.sort(by);shown=0;$('grid').innerHTML='';more();
+  vis=ALL.filter(g=>(!q||g.s.includes(q))&&(!d||(g.y&&String(Math.floor(g.y/10)*10)===d))&&(!p||g.pl.includes(p))&&(k==='all'||(!k?AGR.includes(g.k):k==='rev'?!AGR.includes(g.k):k==='semmc'?g.k!=='Metacritic':g.k===k)));
+  const by={nota:(a,b)=>b.n-a.n||(AGR.includes(b.k)-AGR.includes(a.k))||a.t.localeCompare(b.t),ano:(a,b)=>(a.y||9999)-(b.y||9999)||b.n-a.n,anod:(a,b)=>(b.y||0)-(a.y||0)||b.n-a.n,nome:(a,b)=>a.t.localeCompare(b.t)}[o];
+  vis.sort(k==='semmc'&&o==='nota'?(a,b)=>(AGR.includes(b.k)-AGR.includes(a.k))||by(a,b):by);shown=0;$('grid').innerHTML='';more();
   $('count').textContent=vis.length.toLocaleString('pt-BR')+' jogos';
   try{localStorage.setItem('nj-f2',JSON.stringify({d,p,k,o}))}catch(e){}
 }
@@ -142,6 +143,7 @@ $('x').addEventListener('click',()=>$('dlg').close());
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 let tm;$('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(apply,180)});
 ['dec','plat','tipo','ord'].forEach(id=>$(id).addEventListener('change',apply));
+addEventListener('hashchange',()=>{if(location.hash==='#sem-metacritic'){$('tipo').value='semmc';apply()}});
 new IntersectionObserver(es=>{if(es[0].isIntersecting&&!$('more').hidden)more()},{rootMargin:'600px'}).observe($('more'));
 fetch('jogos.json').then(r=>r.json()).then(rows=>{
   ALL=rows.map(r=>({t:r[0],y:r[1],n:r[2],k:r[3],p:r[4],img:r[5],w:r[6],mb:r[7],f:r[8],c:r[9],s:norm(r[0]),pl:r[4]?r[4].split(', '):[]}));
@@ -150,6 +152,7 @@ fetch('jogos.json').then(r=>r.json()).then(rows=>{
   const pc={};ALL.forEach(g=>g.pl.forEach(p=>pc[p]=(pc[p]||0)+1));
   $('plat').insertAdjacentHTML('beforeend',Object.entries(pc).filter(([,n])=>n>=15).sort((a,b)=>b[1]-a[1]).map(([p,n])=>`<option value="${esc(p)}">${esc(p)} (${n})</option>`).join(''));
   try{const f=JSON.parse(localStorage.getItem('nj-f2')||'{}');['dec','plat','tipo','ord'].forEach(id=>{const v=f[{dec:'d',plat:'p',tipo:'k',ord:'o'}[id]];if(v&&[...$(id).options].some(o=>o.value===v))$(id).value=v})}catch(e){}
+  if(location.hash==='#sem-metacritic')$('tipo').value='semmc';
   apply();
 }).catch(()=>{$('count').textContent='Não consegui carregar jogos.json'});
 }
