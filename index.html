@@ -60,7 +60,7 @@ footer{color:var(--mut);font-size:13px;padding:0 max(4vw,16px) 40px;max-width:14
 <body>
 <header>
   <h1>Notas de Jogos</h1>
-  <p>Uma lista só, de 1970 até hoje. A nota é a do Metacritic quando existe; nos jogos mais velhos, as notas do GameRankings, do MobyGames e das revistas da época foram convertidas para a mesma escala de 0 a 100.</p>
+  <p>Uma lista só, de 1970 até hoje, na escala 0–100 do Metacritic. De 2001 em diante vale só a nota do Metacritic. Até 2000 vale a nota da época: GameRankings primeiro; sem ele, Metacritic, MobyGames ou a média das revistas, convertidos para 0–100.</p>
 </header>
 <div class="bar">
   <input id="q" type="search" placeholder="Buscar jogo…" aria-label="Buscar jogo">
@@ -69,7 +69,8 @@ footer{color:var(--mut);font-size:13px;padding:0 max(4vw,16px) 40px;max-width:14
   <select id="tipo" aria-label="Origem da nota">
     <option value="">Toda origem</option>
     <option value="mc">Nota do Metacritic</option>
-    <option value="agr">GameRankings / MobyGames / OpenCritic</option>
+    <option value="gr">GameRankings (época)</option>
+    <option value="agr">MobyGames / OpenCritic</option>
     <option value="crit">Média das revistas</option>
   </select>
   <select id="ord" aria-label="Ordenar">
@@ -85,7 +86,7 @@ footer{color:var(--mut);font-size:13px;padding:0 max(4vw,16px) 40px;max-width:14
     <span><i style="background:var(--g)"></i>75–100 favorável</span>
     <span><i style="background:var(--y)"></i>50–74 misto</span>
     <span><i style="background:var(--r)"></i>0–49 desfavorável</span>
-    <span><i style="background:#999;box-shadow:inset 0 0 0 3px rgba(0,0,0,.35)"></i>borda escura = nota convertida (sem Metacritic)</span>
+    <span><i style="background:#999;box-shadow:inset 0 0 0 3px rgba(0,0,0,.35)"></i>borda escura = nota de outra fonte (jogos até 2000)</span>
   </div>
   <div class="grid" id="grid"></div>
   <button class="more" id="more" hidden>Mostrar mais</button>
@@ -97,7 +98,7 @@ footer{color:var(--mut);font-size:13px;padding:0 max(4vw,16px) 40px;max-width:14
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cor=n=>n>=75?'g':n>=50?'y':'r';
-const TIPO={mc:'Nota do Metacritic',agr:'Média dos agregadores (convertida)',crit:'Média das revistas (convertida)'};
+const TIPO={mc:'Nota do Metacritic',gr:'Nota do GameRankings (época do lançamento)',agr:'MobyGames / OpenCritic (convertida)',crit:'Média das revistas (convertida)'};
 let ALL=[],vis=[],shown=0;const STEP=60;
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function cover(g){
