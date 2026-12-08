@@ -60,18 +60,19 @@ footer{color:var(--mut);font-size:13px;padding:0 max(4vw,16px) 40px;max-width:14
 <body>
 <header>
   <h1>Notas de Jogos</h1>
-  <p>Uma lista só, de 1970 até hoje, na escala 0–100 do Metacritic. De 2001 em diante vale só a nota do Metacritic. Até 2000 vale a nota da época: GameRankings primeiro; sem ele, Metacritic, MobyGames ou a média das revistas, convertidos para 0–100.</p>
+  <p>Uma lista só, de 1970 até hoje, na escala 0–100 do Metacritic. Se o jogo tem nota no Metacritic, vale ela. Se não tem, vale a nota de um único site — GameRankings, MobyGames ou OpenCritic; sem eles, uma revista da época — convertida para 0–100.</p>
 </header>
 <div class="bar">
   <input id="q" type="search" placeholder="Buscar jogo…" aria-label="Buscar jogo">
   <select id="dec" aria-label="Década"><option value="">Todas as décadas</option></select>
   <select id="plat" aria-label="Plataforma"><option value="">Todas as plataformas</option></select>
   <select id="tipo" aria-label="Origem da nota">
-    <option value="">Toda origem</option>
-    <option value="mc">Nota do Metacritic</option>
-    <option value="gr">GameRankings (época)</option>
-    <option value="agr">MobyGames / OpenCritic</option>
-    <option value="crit">Média das revistas</option>
+    <option value="">Metacritic e agregadores</option>
+    <option value="Metacritic">Só Metacritic</option>
+    <option value="GameRankings">Só GameRankings</option>
+    <option value="MobyGames">Só MobyGames</option>
+    <option value="rev">Só nota de uma revista</option>
+    <option value="all">Tudo (inclui revistas)</option>
   </select>
   <select id="ord" aria-label="Ordenar">
     <option value="nota">Maior nota</option>
@@ -86,19 +87,20 @@ footer{color:var(--mut);font-size:13px;padding:0 max(4vw,16px) 40px;max-width:14
     <span><i style="background:var(--g)"></i>75–100 favorável</span>
     <span><i style="background:var(--y)"></i>50–74 misto</span>
     <span><i style="background:var(--r)"></i>0–49 desfavorável</span>
-    <span><i style="background:#999;box-shadow:inset 0 0 0 3px rgba(0,0,0,.35)"></i>borda escura = nota de outra fonte (jogos até 2000)</span>
+    <span><i style="background:#999;box-shadow:inset 0 0 0 3px rgba(0,0,0,.35)"></i>borda escura = sem Metacritic (nota de um outro site, escrito no card)</span>
   </div>
   <div class="grid" id="grid"></div>
   <button class="more" id="more" hidden>Mostrar mais</button>
 </main>
 <dialog id="dlg"><button class="x" id="x" aria-label="Fechar">×</button><div id="dbody"></div></dialog>
-<footer>Fontes: Metacritic (via RAWG e Wikipédia), GameRankings, OpenCritic e críticas de revistas (via Wikipédia, que também fornece as capas), MobyGames (Moby Score ×10). Conversão: 9/10 → 90, 36/40 → 90, 4,5/5 → 90, A- → 91.</footer>
+<footer>Fontes: Metacritic (via Wikipédia e RAWG; plataforma principal do jogo), GameRankings, OpenCritic e revistas (via Wikipédia, que também fornece as capas), MobyGames (Moby Score ×10). Sem Metacritic, a ordem é GameRankings › MobyGames › OpenCritic › uma revista (IGN, GameSpot, EGM, Famitsu…). Conversão: 9/10 → 90, 36/40 → 90, 4,5/5 → 90, A- → 91.</footer>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cor=n=>n>=75?'g':n>=50?'y':'r';
-const TIPO={mc:'Nota do Metacritic',gr:'Nota do GameRankings (época do lançamento)',agr:'MobyGames / OpenCritic (convertida)',crit:'Média das revistas (convertida)'};
+const AGR=['Metacritic','GameRankings','MobyGames','OpenCritic'];
+const TIPO=k=>k==='Metacritic'?'Nota do Metacritic':'Nota de '+k+(AGR.includes(k)?'':' (revista)')+', convertida';
 let ALL=[],vis=[],shown=0;const STEP=60;
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function cover(g){
@@ -106,15 +108,15 @@ function cover(g){
   return `<div class="cov">${ph}${g.img?`<img loading="lazy" referrerpolicy="no-referrer" src="${esc(g.img)}" alt="" onerror="this.remove()">`:''}</div>`;
 }
 function card(g,i){
-  return `<button class="c" data-i="${i}">${cover(g)}<div class="row"><div class="s ${cor(g.n)}${g.k!=='mc'?' est':''}" title="${esc(TIPO[g.k])}">${g.n}</div><div><div class="t">${esc(g.t)}</div><div class="m">${esc([g.y,g.p].filter(Boolean).join(' · '))}</div></div></div></button>`;
+  return `<button class="c" data-i="${i}">${cover(g)}<div class="row"><div class="s ${cor(g.n)}${g.k!=='Metacritic'?' est':''}" title="${esc(TIPO(g.k))}">${g.n}</div><div><div class="t">${esc(g.t)}</div><div class="m">${esc([g.y,g.k!=='Metacritic'?g.k:'',g.p].filter(Boolean).join(' · '))}</div></div></div></button>`;
 }
 function apply(){
   const q=norm($('q').value.trim()),d=$('dec').value,p=$('plat').value,k=$('tipo').value,o=$('ord').value;
-  vis=ALL.filter(g=>(!q||g.s.includes(q))&&(!d||(g.y&&String(Math.floor(g.y/10)*10)===d))&&(!p||g.pl.includes(p))&&(!k||g.k===k));
+  vis=ALL.filter(g=>(!q||g.s.includes(q))&&(!d||(g.y&&String(Math.floor(g.y/10)*10)===d))&&(!p||g.pl.includes(p))&&(k==='all'||(!k?AGR.includes(g.k):k==='rev'?!AGR.includes(g.k):g.k===k)));
   const by={nota:(a,b)=>b.n-a.n||a.t.localeCompare(b.t),ano:(a,b)=>(a.y||9999)-(b.y||9999)||b.n-a.n,anod:(a,b)=>(b.y||0)-(a.y||0)||b.n-a.n,nome:(a,b)=>a.t.localeCompare(b.t)}[o];
   vis.sort(by);shown=0;$('grid').innerHTML='';more();
   $('count').textContent=vis.length.toLocaleString('pt-BR')+' jogos';
-  try{localStorage.setItem('nj-f',JSON.stringify({d,p,k,o}))}catch(e){}
+  try{localStorage.setItem('nj-f2',JSON.stringify({d,p,k,o}))}catch(e){}
 }
 function more(){
   const sl=vis.slice(shown,shown+STEP);
@@ -128,9 +130,9 @@ function open(g){
     g.f.some(f=>f[0]==='Metacritic')&&`<a href="https://www.metacritic.com/search/${encodeURIComponent(g.t)}/" target="_blank" rel="noopener">Metacritic</a>`,
     g.f.find(f=>f[0]==='RAWG')&&`<a href="https://rawg.io/games/${esc(g.f.find(f=>f[0]==='RAWG')[1])}" target="_blank" rel="noopener">RAWG</a>`].filter(Boolean).join('');
   $('dbody').innerHTML=`<div class="dg">${cover(g)}<div><h2>${esc(g.t)}</h2><div class="m" style="-webkit-line-clamp:3">${esc([g.y,g.p].filter(Boolean).join(' · '))}</div>
-  <div class="big"><div class="s ${cor(g.n)}${g.k!=='mc'?' est':''}">${g.n}</div><div><b>${esc(TIPO[g.k])}</b><div class="m">escala 0–100 do Metacritic</div></div></div>
+  <div class="big"><div class="s ${cor(g.n)}${g.k!=='Metacritic'?' est':''}">${g.n}</div><div><b>${esc(TIPO(g.k))}</b><div class="m">escala 0–100 do Metacritic</div></div></div>
   ${g.f.filter(f=>f[0]!=='RAWG').length?`<h3>Agregadores</h3><table class="src">${rows(g.f)}</table>`:''}
-  ${g.c.length?`<h3>Revistas e sites (${g.c.length}), convertidos para 0–100</h3><table class="src">${rows(g.c)}</table>`:''}
+  ${g.c.length?`<h3>Outras críticas (${g.c.length}), só para consulta, convertidas para 0–100</h3><table class="src">${rows(g.c)}</table>`:''}
   <h3>Ver nas fontes</h3><div class="lk">${links}</div></div></div>`;
   $('dlg').showModal();
 }
@@ -147,7 +149,7 @@ fetch('jogos.json').then(r=>r.json()).then(rows=>{
   $('dec').insertAdjacentHTML('beforeend',decs.map(d=>`<option value="${d}">Anos ${String(d).slice(2)} (${d})</option>`).join(''));
   const pc={};ALL.forEach(g=>g.pl.forEach(p=>pc[p]=(pc[p]||0)+1));
   $('plat').insertAdjacentHTML('beforeend',Object.entries(pc).filter(([,n])=>n>=15).sort((a,b)=>b[1]-a[1]).map(([p,n])=>`<option value="${esc(p)}">${esc(p)} (${n})</option>`).join(''));
-  try{const f=JSON.parse(localStorage.getItem('nj-f')||'{}');['dec','plat','tipo','ord'].forEach(id=>{const v=f[{dec:'d',plat:'p',tipo:'k',ord:'o'}[id]];if(v&&[...$(id).options].some(o=>o.value===v))$(id).value=v})}catch(e){}
+  try{const f=JSON.parse(localStorage.getItem('nj-f2')||'{}');['dec','plat','tipo','ord'].forEach(id=>{const v=f[{dec:'d',plat:'p',tipo:'k',ord:'o'}[id]];if(v&&[...$(id).options].some(o=>o.value===v))$(id).value=v})}catch(e){}
   apply();
 }).catch(()=>{$('count').textContent='Não consegui carregar jogos.json'});
 }
